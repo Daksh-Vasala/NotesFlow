@@ -8,14 +8,10 @@ export async function POST(req: NextRequest) {
 
     const user = await getUserFromRequest();
 
-    const client = await pool.connect();
-
     const res = await pool.query(
-      "INSERT INTO notes(title, description, user_id) VALUES ($1, $2, $3)",
+      "INSERT INTO notes(title, description, user_id) VALUES ($1, $2, $3) RETURNING *",
       [title, description, user!.id],
     );
-
-    client.release();
 
     return NextResponse.json({
       message: "Note created",
@@ -32,9 +28,7 @@ export async function POST(req: NextRequest) {
 export async function GET() {
   try {
     const user = await getUserFromRequest();
-    const client = await pool.connect();
     const res = await pool.query("SELECT * FROM notes WHERE user_id = $1", [user!.id]);
-    client.release();
     
     return NextResponse.json({
       message: "Notes fetched",

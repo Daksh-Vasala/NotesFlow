@@ -24,13 +24,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const client = pool.connect();
-
     const user = await pool.query("Select * from users where email = $1", [
       email,
     ]);
-
-    console.log(user);
 
     if (user.rowCount! == 0) {
       return NextResponse.json(
@@ -63,8 +59,6 @@ export async function POST(req: NextRequest) {
       },
     );
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    (await client).release;
     const response = NextResponse.json(
       {
         message: "User logged in",

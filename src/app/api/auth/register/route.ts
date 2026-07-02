@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     if (!name || !email || !password) {
       return NextResponse.json({
         message: "All fields are required",
-      });
+      }, {status: 401});
     }
 
     if (password.length < 6) {
@@ -18,13 +18,10 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const client = pool.connect();
-
     const existingUser = await pool.query(
       "Select * from users where email = $1",
       [email],
     );
-    console.log(existingUser.rowCount);
     if (existingUser.rowCount! > 0) {
       return NextResponse.json(
         {
@@ -37,10 +34,9 @@ export async function POST(req: NextRequest) {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const res = await pool.query(
-      "INSERT INTO users (name, email, password) VALUES ($1, $2, $3)",
+      "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING *",
       [name, email, hashedPassword],
     );
-
     const token = jwt.sign(
       {
         id: res.rows[0].id,
@@ -52,8 +48,6 @@ export async function POST(req: NextRequest) {
       },
     );
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    (await client).release;
     const response = NextResponse.json(
       {
         message: "User registered",
@@ -75,9 +69,9 @@ export async function POST(req: NextRequest) {
 
     return response;
   } catch (error) {
-    console.log("Error in register: ", error);
+    console.log("Error in register api: ", error);
     return NextResponse.json({
       message: "Internal server error",
-    });
+    }, {status: 500});
   }
 }

@@ -9,12 +9,10 @@ export async function GET(
   try {
     const { id } = await params;
     const user = await getUserFromRequest();
-    const client = await pool.connect();
     const res = await pool.query(
       "SELECT * FROM notes WHERE id = $1 AND user_id = $2",
       [id, user!.id],
     );
-    client.release();
 
     if(res.rows[0].length === 0){
       return NextResponse.json({
@@ -42,12 +40,10 @@ export async function PUT(
     const { id } = await params;
     const user = await getUserFromRequest();
 
-    const client = await pool.connect();
     const res = await pool.query(
       "UPDATE notes SET title= $1, description = $2 WHERE id = $3 AND user_id = $4 RETURNING *",
       [title, description, id, user!.id],
     );
-    client.release();
 
     return NextResponse.json({
       message: "Note updated",
@@ -61,17 +57,15 @@ export async function PUT(
   }
 }
 
-export async function DELETE({ params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const { id } = await params;
     const user = await getUserFromRequest();
 
-    const client = await pool.connect();
     const res = await pool.query(
-      "DELETE notes WHERE id = $1 AND user_id = $2 RETURNING *",
+      "DELETE FROM notes WHERE id = $1 AND user_id = $2 RETURNING *",
       [id, user!.id],
     );
-    client.release();
 
     return NextResponse.json({
       message: "Note deleted",
