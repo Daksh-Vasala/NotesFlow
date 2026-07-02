@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   FileText,
@@ -10,7 +10,6 @@ import {
   Edit,
   Calendar,
   X,
-  Eye,
 } from "lucide-react";
 import {
   createNote,
