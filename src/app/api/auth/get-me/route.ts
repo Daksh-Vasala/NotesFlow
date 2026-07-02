@@ -1,9 +1,6 @@
 import pool from "@/lib/db";
 import { NextResponse } from "next/server";
-import jwt, { JwtPayload } from "jsonwebtoken";
-import { cookies } from "next/headers";
-
-type AuthPayload = JwtPayload & { id: number; email: string };
+import { getUserFromRequest } from "@/lib/auth";
 
 export async function GET() {
   try {
@@ -18,26 +15,11 @@ export async function GET() {
       [user.id],
     );
 
-    return NextResponse.json(res.rows[0]);
+    return NextResponse.json({ data: res.rows[0] });
   } catch (error) {
     console.log("Error in get me: ", error);
     return NextResponse.json({
       message: "Internal server error",
     });
-  }
-}
-
-async function getUserFromRequest(): Promise<AuthPayload | null> {
-  const token = (await cookies()).get("token")?.value;
-  if (!token) return null;
-
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!);
-    if (!decoded || typeof decoded === "string") return null;
-
-    return decoded as AuthPayload;
-  } catch (error) {
-    console.log(error);
-    return null;
   }
 }

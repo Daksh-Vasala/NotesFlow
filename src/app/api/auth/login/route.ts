@@ -63,11 +63,16 @@ export async function POST(req: NextRequest) {
       },
     );
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     (await client).release;
     const response = NextResponse.json(
       {
         message: "User logged in",
-        data: user.rows[0],
+        data: {
+          id: user.rows[0].id,
+          name: user.rows[0].name,
+          email: user.rows[0].email,
+        },
       },
       { status: 201 },
     );

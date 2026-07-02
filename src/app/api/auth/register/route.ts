@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const res = await pool.query(
-      "insert into users (name, email, password) values ($1, $2, $3)",
+      "INSERT INTO users (name, email, password) VALUES ($1, $2, $3)",
       [name, email, hashedPassword],
     );
 
@@ -52,11 +52,16 @@ export async function POST(req: NextRequest) {
       },
     );
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     (await client).release;
     const response = NextResponse.json(
       {
         message: "User registered",
-        data: res.rows[0],
+        data: {
+          id: res.rows[0].id,
+          name: res.rows[0].name,
+          email: res.rows[0].email,
+        },
       },
       { status: 201 },
     );
